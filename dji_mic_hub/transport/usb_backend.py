@@ -1,16 +1,17 @@
 """PyUSB backend discovery and Mini 2S interface acquisition.
 
-Windows note: always use the libusb1 backend explicitly through
-libusb-package. Falling back to PyUSB's implicit backend discovery can select
-an unrelated libusb0 backend (or silently return no useful backend), which is
-particularly confusing when WinUSB is installed only for one composite USB
-interface.
+Windows uses the bundled libusb1 library from ``libusb-package`` and the
+MI_04 / interface 4 path verified on the target receiver. Linux uses the
+system libusb1 library and claims the descriptor interface that actually
+exposes the Mini 2S bulk endpoint pair. This distinction matters because the
+Windows host-side WinUSB interface number differs from the descriptor tuple
+reported by PyUSB on the same composite device.
 """
 
 from __future__ import annotations
 
+import ctypes.util
 import os
-import sys
 from dataclasses import dataclass
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
@@ -18,12 +19,36 @@ from typing import Any, Callable
 
 VENDOR_ID = 0x2CA3
 PRODUCT_IDS = (0x4015, 0x4115)
-USB_INTERFACE = 4
-USB_ALT_SETTING = 1
+WINDOWS_USB_INTERFACE = 4
+WINDOWS_USB_ALT_SETTING = 1
+# Backward-compatible names retained for the existing Windows protocol tests.
+USB_INTERFACE = WINDOWS_USB_INTERFACE
+USB_ALT_SETTING = WINDOWS_USB_ALT_SETTING
 ENDPOINT_IN = 0x84
 ENDPOINT_OUT = 0x04
 _DLL_DIRECTORY_HANDLES: list[Any] = []
 Diagnostic = Callable[[str], None]
+
+
+def select_host_interface(
+    locations: list[tuple[int, int]], *, platform_name: str | None = None
+) -> tuple[int, int]:
+    """Select the host-side interface/alternate setting for the bulk pair.
+
+    Windows has a separately verified WinUSB mapping (MI_04 -> interface 4,
+    alt 1), even though PyUSB reports the endpoint descriptors under (3, 1).
+    On Linux, claim the descriptor tuple that actually owns endpoints 0x84
+    and 0x04. Prefer alternate setting 1 when more than one candidate exists.
+    """
+    host = os.name if platform_name is None else platform_name
+    if host == "nt":
+        return WINDOWS_USB_INTERFACE, WINDOWS_USB_ALT_SETTING
+    if not locations:
+        raise ValueError("No Mini 2S bulk endpoint interface was found.")
+    return sorted(
+        {(int(number), int(alternate)) for number, alternate in locations},
+        key=lambda item: (item[1] != 1, item[0], item[1]),
+    )[0]
 
 
 def validate_bulk_endpoints(endpoints: Any) -> dict[int, int]:
@@ -49,13 +74,10 @@ def validate_bulk_endpoints(endpoints: Any) -> dict[int, int]:
 def find_bulk_endpoint_locations(configuration: Any) -> list[tuple[int, int]]:
     """Find descriptor tuples that expose the Mini 2S bulk endpoint pair.
 
-    On the user's Windows Mini 2S composite device, PyUSB reports the 0x84/0x04
+    On the tested Windows Mini 2S composite device, PyUSB reports the 0x84/0x04
     endpoint pair under descriptor tuple (3, 1), while Windows binds WinUSB to
-    PnP interface MI_04. A direct, read-only probe has independently confirmed
-    that claim_interface(4) + SET_INTERFACE_ALTSETTING(4, 1) + bulk_read(0x84)
-    succeeds. Therefore descriptor enumeration must not require the endpoint
-    pair to be attached to cfg[(4, 1)]; descriptor tuple numbering and the
-    host-side WinUSB interface selection are validated separately.
+    PnP interface MI_04. Descriptor enumeration and host-side interface
+    acquisition are therefore deliberately handled as separate decisions.
     """
     locations: list[tuple[int, int]] = []
     try:
@@ -107,46 +129,59 @@ def _distribution_version(name: str) -> str:
 
 
 def _get_backend() -> tuple[Any, str]:
-    """Load a real libusb1 backend or fail loudly; never fall back silently."""
+    """Load a real libusb1 backend and explain which library is in use.
+
+    Windows deliberately uses libusb-package so the portable build can carry
+    its own DLL. Linux deliberately prefers the distribution's system libusb,
+    which integrates with the host's udev setup and avoids the bundled Linux
+    build of libusb-package (which is compiled without udev support).
+    """
     try:
-        import libusb_package
         import usb.backend.libusb1
     except ImportError as exc:
         raise RuntimeError(
-            "USB backend dependencies are missing. Re-run setup.ps1 to install "
-            "PyUSB and libusb-package."
+            "PyUSB is missing. Run setup-linux.sh or setup.ps1 to install the USB dependencies."
         ) from exc
 
-    library_path = libusb_package.get_library_path()
-    library_label = str(library_path) if library_path else "system libusb lookup"
-
-    # PyInstaller/Windows may load libusb from a private package directory.
-    # Add that directory to the DLL search path before libusb is initialized.
-    if os.name == "nt" and library_path:
+    if os.name == "nt":
         try:
-            dll_dir = str(Path(library_path).resolve().parent)
-            if hasattr(os, "add_dll_directory"):
-                _DLL_DIRECTORY_HANDLES.append(os.add_dll_directory(dll_dir))
-        except (OSError, RuntimeError) as exc:
-            raise RuntimeError(f"Не удалось добавить каталог libusb DLL: {exc}") from exc
+            import libusb_package
+        except ImportError as exc:
+            raise RuntimeError(
+                "The Windows USB backend is missing. Re-run setup.ps1 to install "
+                "PyUSB and libusb-package."
+            ) from exc
+
+        library_path = libusb_package.get_library_path()
+        library_label = str(library_path) if library_path else "libusb-package system lookup"
+        if library_path:
+            try:
+                dll_dir = str(Path(library_path).resolve().parent)
+                if hasattr(os, "add_dll_directory"):
+                    _DLL_DIRECTORY_HANDLES.append(os.add_dll_directory(dll_dir))
+            except (OSError, RuntimeError) as exc:
+                raise RuntimeError(f"Could not add the libusb DLL directory: {exc}") from exc
+        finder = libusb_package.find_library
+    else:
+        library_label = ctypes.util.find_library("usb-1.0") or "system libusb-1.0 lookup"
+        finder = None
 
     try:
-        backend = usb.backend.libusb1.get_backend(
-            find_library=libusb_package.find_library
-        )
+        backend = usb.backend.libusb1.get_backend(find_library=finder)
     except Exception as exc:
         raise RuntimeError(
-            "Не удалось загрузить libusb1 backend. "
-            f"DLL: {library_label}. Причина: {type(exc).__name__}: {exc}"
+            "Could not load the libusb1 backend. "
+            f"Library: {library_label}. Cause: {type(exc).__name__}: {exc}"
         ) from exc
 
     if backend is None:
+        if os.name == "nt":
+            hint = "Check libusb-1.0.dll in the portable package."
+        else:
+            hint = "Install the system package libusb-1.0-0 and check the udev permissions."
         raise RuntimeError(
-            "PyUSB не смог создать libusb1 backend. "
-            f"Путь libusb: {library_label}. "
-            "Проверь целостность пакета libusb-package в .venv и наличие "
-            "libusb-1.0.dll в portable-сборке. Небезопасный backend по умолчанию "
-            "не используется."
+            "PyUSB could not create the libusb1 backend. "
+            f"Library: {library_label}. {hint}"
         )
 
     return backend, library_label
@@ -157,15 +192,17 @@ def find_supported_devices(on_diagnostic: Diagnostic | None = None) -> list[UsbD
     try:
         import usb.core
     except ImportError as exc:
-        raise RuntimeError("PyUSB is not installed. Run setup.ps1 first.") from exc
+        raise RuntimeError(
+            "PyUSB is not installed. Run setup-linux.sh or setup.ps1 first."
+        ) from exc
 
     backend, library_label = _get_backend()
     if on_diagnostic:
         on_diagnostic(
             "USB backend ready: PyUSB "
-            f"{_distribution_version('pyusb')}, libusb-package "
-            f"{_distribution_version('libusb-package')}; libusb: {library_label}; "
-            f"backend: {type(backend).__name__}."
+            f"{_distribution_version('pyusb')}; "
+            f"libusb provider: {_distribution_version('libusb-package') if os.name == 'nt' else 'system libusb'}; "
+            f"library: {library_label}; backend: {type(backend).__name__}."
         )
 
     try:
@@ -210,7 +247,7 @@ def find_supported_devices(on_diagnostic: Diagnostic | None = None) -> list[UsbD
 
 
 class ClaimedMini2S:
-    """Owns the Windows-verified WinUSB interface 4 / alternate setting 1."""
+    """Owns the Mini 2S vendor interface for one USB session."""
 
     def __init__(self, device: Any, on_diagnostic: Diagnostic | None = None):
         self.device = device
@@ -220,6 +257,8 @@ class ClaimedMini2S:
         self._usb = None
         self._util = None
         self.endpoint_descriptor_locations: list[tuple[int, int]] = []
+        self.interface_number: int | None = None
+        self.alternate_setting: int | None = None
 
     def _log(self, message: str) -> None:
         if self.on_diagnostic:
@@ -230,7 +269,9 @@ class ClaimedMini2S:
             import usb.core
             import usb.util
         except ImportError as exc:
-            raise RuntimeError("PyUSB is not installed. Run setup.ps1 first.") from exc
+            raise RuntimeError(
+            "PyUSB is not installed. Run setup-linux.sh or setup.ps1 first."
+        ) from exc
         self._usb, self._util = usb.core, usb.util
         dev = self.device
 
@@ -263,12 +304,9 @@ class ClaimedMini2S:
                     f"последняя ошибка: {type(exc).__name__}: {exc}"
                 ) from exc
 
-        # Do not require cfg[(4, 1)] to contain endpoints 0x84/0x04. The
-        # user's real Windows descriptor report shows those endpoints at
-        # PyUSB descriptor tuple (3, 1), while PnP assigns WinUSB to MI_04.
-        # Crucially, a live probe succeeded with claim(4), set_alt(4, 1),
-        # and a read from 0x84. The old exact-tuple check rejected the device
-        # before reaching that verified sequence.
+        # Windows needs the tested host-side WinUSB mapping. Linux must claim
+        # the interface descriptor that exposes the bulk pair itself (usually
+        # interface 3 / alt 1 on this composite receiver).
         self.endpoint_descriptor_locations = find_bulk_endpoint_locations(cfg)
         if not self.endpoint_descriptor_locations:
             raise RuntimeError(
@@ -276,48 +314,64 @@ class ClaimedMini2S:
                 "endpoint pair 0x84/0x04 on any interface alternate setting. "
                 "No interface was claimed."
             )
+        self.interface_number, self.alternate_setting = select_host_interface(
+            self.endpoint_descriptor_locations
+        )
+        interface_number = self.interface_number
+        alternate_setting = self.alternate_setting
         location_text = ", ".join(
-            f"descriptor {number}/alt {alternate}"
+            f"{number}/{alternate}"
             for number, alternate in self.endpoint_descriptor_locations
         )
+        host_mapping = (
+            f"Windows MI_04 mapping -> interface {interface_number}/alt {alternate_setting}"
+            if os.name == "nt"
+            else f"Linux descriptor interface -> interface {interface_number}/alt {alternate_setting}"
+        )
         self._log(
-            f"USB descriptors: bulk endpoints 0x84/0x04 found at {location_text}. "
-            f"Windows WinUSB acquisition will use interface {USB_INTERFACE} / "
-            f"alt {USB_ALT_SETTING} (verified by read-only probe)."
+            f"USB descriptors: bulk endpoints 0x84/0x04 found at {location_text}; "
+            f"selected {host_mapping}."
         )
 
-        # On Linux detach only vendor control interface. On Windows WinUSB is
-        # normally the active driver; PyUSB may report this operation as
-        # unsupported, so continue to the explicit claim attempt.
+        # Detach only the selected vendor interface; do not touch the normal
+        # audio/HID interfaces exposed by the receiver.
         try:
-            if dev.is_kernel_driver_active(USB_INTERFACE):
-                dev.detach_kernel_driver(USB_INTERFACE)
+            if dev.is_kernel_driver_active(interface_number):
+                dev.detach_kernel_driver(interface_number)
                 self.detached = True
         except (NotImplementedError, AttributeError, usb.core.USBError):
+            # Windows WinUSB and some libusb configurations do not implement
+            # kernel-driver inspection; the explicit claim below remains authoritative.
             pass
 
         try:
-            self._log(f"USB: claim_interface({USB_INTERFACE})...")
-            usb.util.claim_interface(dev, USB_INTERFACE)
+            self._log(f"USB: claim_interface({interface_number})...")
+            usb.util.claim_interface(dev, interface_number)
             self.claimed = True
             self._log(
-                f"USB: claim_interface({USB_INTERFACE}) succeeded; "
-                f"set_interface_altsetting({USB_INTERFACE}, {USB_ALT_SETTING})..."
+                f"USB: claim_interface({interface_number}) succeeded; "
+                f"set_interface_altsetting({interface_number}, {alternate_setting})..."
             )
             dev.set_interface_altsetting(
-                interface=USB_INTERFACE,
-                alternate_setting=USB_ALT_SETTING,
+                interface=interface_number,
+                alternate_setting=alternate_setting,
             )
             self._log(
-                f"USB: interface {USB_INTERFACE} / alt {USB_ALT_SETTING} acquired; "
+                f"USB: interface {interface_number} / alt {alternate_setting} acquired; "
                 f"Bulk IN 0x{ENDPOINT_IN:02X}, OUT 0x{ENDPOINT_OUT:02X}."
             )
         except Exception as exc:
+            if os.name == "nt":
+                hint = "Check that WinUSB is assigned to MI_04 / Interface 4."
+            else:
+                hint = (
+                    "Check the DJI Mic Hub udev rule and user access to /dev/bus/usb. "
+                    "Do not run the whole application as root."
+                )
             raise RuntimeError(
-                "Не удалось захватить DJI vendor interface 4 / alt 1. "
-                "Проверь, что WinUSB установлен именно для Interface 4 и что "
-                "другой процесс не удерживает интерфейс. "
-                f"Ошибка: {type(exc).__name__}: {exc}"
+                f"Could not claim DJI vendor interface {interface_number} / alt {alternate_setting}. "
+                f"{hint} Another process may also be holding the interface. "
+                f"Cause: {type(exc).__name__}: {exc}"
             ) from exc
 
     def read(self, size: int = 1024, timeout: int = 100) -> bytes:
@@ -343,13 +397,15 @@ class ClaimedMini2S:
             return
         if self.claimed:
             try:
-                self._util.release_interface(self.device, USB_INTERFACE)
+                if self.interface_number is not None:
+                    self._util.release_interface(self.device, self.interface_number)
             except Exception:
                 pass
             self.claimed = False
         if self.detached:
             try:
-                self.device.attach_kernel_driver(USB_INTERFACE)
+                if self.interface_number is not None:
+                    self.device.attach_kernel_driver(self.interface_number)
             except Exception:
                 pass
             self.detached = False

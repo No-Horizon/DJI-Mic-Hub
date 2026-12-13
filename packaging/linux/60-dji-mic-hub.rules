@@ -1,0 +1,4 @@
+# DJI Mic Mini 2S receiver USB vendor interface access for desktop users.
+# Limit the rule to the two product IDs supported by DJI Mic Hub.
+SUBSYSTEM=="usb", ATTR{idVendor}=="2ca3", ATTR{idProduct}=="4015", MODE="0660", GROUP="plugdev", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTR{idVendor}=="2ca3", ATTR{idProduct}=="4115", MODE="0660", GROUP="plugdev", TAG+="uaccess"

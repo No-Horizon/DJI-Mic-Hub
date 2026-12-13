@@ -1,4 +1,4 @@
-﻿"""Reusable polished Qt controls with explicit pending/read-back feedback."""
+"""Reusable polished Qt controls with explicit pending/read-back feedback."""
 
 from __future__ import annotations
 
@@ -956,7 +956,10 @@ class ToxicLevelMeter(QWidget):
                     if bx < fill.right() - 2:
                         painter.drawEllipse(int(bx), int(by), int(radius * 2), int(radius * 2))
 
-        painter.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
+        label_font = QFont(self.font())
+        label_font.setPointSize(10)
+        label_font.setWeight(QFont.Weight.Bold)
+        painter.setFont(label_font)
         painter.setPen(QColor("#B9F36A" if value is not None else "#77899C"))
         value_text = f"{int(round(value))}%" if value is not None else "—%"
         painter.drawText(

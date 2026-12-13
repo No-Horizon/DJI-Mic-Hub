@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
 
 from .. import APP_GITHUB_URL, APP_NAME, APP_PUBLISHER, APP_VERSION_DISPLAY, APP_YOUTUBE_URL
 from ..resources import asset_path
+from ..platform_paths import application_log_path
 from ..i18n import get_language, load_saved_language, save_language, tr, translate_widget_tree
 from ..protocol.mini2s import empty_state
 from ..transport.service import DeviceService
@@ -53,17 +54,20 @@ class MainWindow(QMainWindow):
         self._dark_theme = True
         self._last_state: dict[str, Any] = empty_state()
         self._connected = False
-        local_app_data = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local")))
-        self._log_path = local_app_data / APP_NAME / "logs" / "app.log"
-        # Preserve log history from the previous product name on first launch.
-        legacy_log = local_app_data / "DJI Mic Control" / "logs" / "app.log"
-        if not self._log_path.exists() and legacy_log.is_file():
-            try:
-                self._log_path.parent.mkdir(parents=True, exist_ok=True)
-                import shutil
-                shutil.copy2(legacy_log, self._log_path)
-            except OSError:
-                pass
+        self._log_path = application_log_path(APP_NAME)
+        # Preserve log history from the previous Windows product name on first launch.
+        if os.name == "nt":
+            local_app_data = Path(
+                os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData" / "Local"))
+            )
+            legacy_log = local_app_data / "DJI Mic Control" / "logs" / "app.log"
+            if not self._log_path.exists() and legacy_log.is_file():
+                try:
+                    self._log_path.parent.mkdir(parents=True, exist_ok=True)
+                    import shutil
+                    shutil.copy2(legacy_log, self._log_path)
+                except OSError:
+                    pass
         self._disconnect_clear_timer = QTimer(self)
         self._disconnect_clear_timer.setSingleShot(True)
         self._disconnect_clear_timer.setInterval(30_000)

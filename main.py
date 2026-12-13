@@ -14,15 +14,16 @@ from dji_mic_hub.ui.main_window import MainWindow
 
 def main() -> int:
     app = QApplication(sys.argv)
-    # Fusion follows the supplied palette/QSS consistently on Windows; the
-    # native Windows style can otherwise paint scroll-area viewports white.
+    # Fusion follows the supplied palette/QSS consistently across Windows and
+    # Linux; native styles can otherwise paint scroll-area viewports differently.
     app.setStyle("Fusion")
     app.setApplicationName(APP_NAME)
     app.setApplicationDisplayName(f"{APP_NAME} {APP_VERSION_DISPLAY}")
     app.setApplicationVersion(__version__)
     app.setOrganizationName(APP_AUTHOR)
     app.setWindowIcon(QIcon(str(asset_path("dji_mic_hub.png"))))
-    app.setFont(QFont("Segoe UI", 10))
+    font_family = "Segoe UI" if sys.platform == "win32" else "Sans Serif"
+    app.setFont(QFont(font_family, 10))
 
     window = MainWindow()
     window.show()

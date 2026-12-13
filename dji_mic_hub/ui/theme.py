@@ -1,10 +1,10 @@
-﻿"""Modern, restrained dark/light Qt theme."""
+"""Modern, restrained dark/light Qt theme."""
 
 DARK_QSS = r"""
 QMainWindow { background-color: #10151D; color: #E8EEF6; }
 QWidget#Root, QStackedWidget, QWidget#ScrollPage, QWidget#ScrollContent,
 QScrollArea, QAbstractScrollArea::viewport { background-color: #10151D; color: #E8EEF6; }
-QWidget { color: #E8EEF6; font-family: "Segoe UI Variable", "Segoe UI", sans-serif; font-size: 10pt; }
+QWidget { color: #E8EEF6; font-family: "Segoe UI Variable", "Segoe UI", "Ubuntu", "Cantarell", "Noto Sans", sans-serif; font-size: 10pt; }
 QFrame#Header { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #151F2E, stop:1 #111923); border-bottom: 1px solid #29384D; }
 QLabel#ConnectionBadge { color: #63E5A7; background: #12392F; border: 1px solid #1A6A51; border-radius: 9px; padding: 5px 8px; font-size: 8pt; font-weight: 800; }
 QLabel#ConnectionBadgeOffline { color: #B5C4D3; background: #263344; border: 1px solid #405469; border-radius: 9px; padding: 5px 8px; font-size: 8pt; font-weight: 750; }
@@ -117,7 +117,7 @@ LIGHT_QSS = r"""
 QMainWindow { background-color: #F2F5F8; color: #1C2A3A; }
 QWidget#Root, QStackedWidget, QWidget#ScrollPage, QWidget#ScrollContent,
 QScrollArea, QAbstractScrollArea::viewport { background-color: #F2F5F8; color: #1C2A3A; }
-QWidget { color: #1C2A3A; font-family: "Segoe UI Variable", "Segoe UI", sans-serif; font-size: 10pt; }
+QWidget { color: #1C2A3A; font-family: "Segoe UI Variable", "Segoe UI", "Ubuntu", "Cantarell", "Noto Sans", sans-serif; font-size: 10pt; }
 QFrame#Header { background: #FFFFFF; border-bottom: 1px solid #DCE4EC; }
 QLabel#ConnectionBadge { color: #13744F; background: #E2F7EC; border: 1px solid #B4E7CB; border-radius: 9px; padding: 5px 8px; font-size: 8pt; font-weight: 800; }
 QLabel#ConnectionBadgeOffline { color: #6C7E91; background: #EEF2F5; border: 1px solid #D3DEE8; border-radius: 9px; padding: 5px 8px; font-size: 8pt; font-weight: 750; }

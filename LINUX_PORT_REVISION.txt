@@ -1,0 +1,14 @@
+DJI Mic Hub 1.0.0 — Linux port preparation (local, unpublished)
+
+Target: Ubuntu 24.04 LTS x86-64 / Python 3.12
+Base: current local source archive, retaining the R11.14 TX battery header probe.
+
+Changes in this local test package:
+- Linux system-libusb backend; Windows still uses libusb-package.
+- Linux claims the descriptor interface owning Mini 2S Bulk IN 0x84 / Bulk OUT 0x04; Windows keeps MI_04 / interface 4 / alt 1.
+- udev rule for supported Mini 2S receiver USB IDs.
+- XDG_STATE_HOME log location on Linux.
+- Linux setup, udev, test, run, and PyInstaller portable build scripts.
+- Linux-specific USB interface and platform path unit tests.
+
+The product version remains 1.0.0. No GitHub branch, commit, tag, release, or asset was changed by preparing this local package. Physical Mini 2S operation on Linux still requires user-side hardware testing.

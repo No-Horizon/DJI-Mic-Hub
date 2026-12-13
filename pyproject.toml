@@ -7,15 +7,18 @@ name = "dji-mic-hub"
 version = "1.0.0"
 description = "Independent community-developed USB desktop manager for DJI Mic Mini 2S"
 readme = "README.md"
-requires-python = ">=3.13,<3.14"
+requires-python = ">=3.12,<3.14"
 license = { file = "LICENSE" }
 authors = [{ name = "Vladimir Sergeyevich Litovchenko" }]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Environment :: Win32 (MS Windows)",
+  "Environment :: X11 Applications :: Qt",
+  "Operating System :: POSIX :: Linux",
   "Intended Audience :: End Users/Desktop",
   "License :: Other/Proprietary License",
   "Operating System :: Microsoft :: Windows",
+  "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Topic :: Multimedia :: Sound/Audio",
   "Topic :: System :: Hardware :: Universal Serial Bus (USB)",
@@ -23,7 +26,7 @@ classifiers = [
 dependencies = [
   "PySide6>=6.10,<7",
   "PyUSB>=1.2.1,<2",
-  "libusb-package>=1.0.30.1,<2",
+  "libusb-package>=1.0.30.1,<2; platform_system == 'Windows'",
 ]
 
 [project.optional-dependencies]
@@ -35,4 +38,9 @@ addopts = "-ra"
 
 [tool.ruff]
 line-length = 100
-target-version = "py313"
+target-version = "py312"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["dji_mic_hub", "dji_mic_hub.*"]
+exclude = ["tests*", "assets*", "installer*", "packaging*", "third_party*"]
