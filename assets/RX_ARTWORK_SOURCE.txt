@@ -1,0 +1,9 @@
+DJI Mic Mini 2S 4-TX receiver artwork for a four-transmitter configuration
+
+Source: image supplied by the project owner for use in DJI Mic Hub.
+The artwork is bundled locally and is not fetched at build time.
+The four on-image status indicators are mapped to TX1–TX4 in protocol slot order:
+- TX1 — rightmost window
+- TX2 — second window from the right
+- TX3 — second window from the left
+- TX4 — leftmost window

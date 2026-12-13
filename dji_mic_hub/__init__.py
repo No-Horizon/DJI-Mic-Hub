@@ -1,0 +1,8 @@
+APP_NAME = "DJI Mic Hub"
+__version__ = "1.0.0"
+APP_VERSION_DISPLAY = "1.0.0"
+APP_AUTHOR = "Vladimir Sergeyevich Litovchenko"
+APP_RIGHTS_HOLDER = "Vladimir Sergeyevich Litovchenko"
+APP_PUBLISHER = "No horizon"
+APP_GITHUB_URL = "https://github.com/No-Horizon/DJI-Mic-Hub"
+APP_YOUTUBE_URL = "https://www.youtube.com/@No_horizon"

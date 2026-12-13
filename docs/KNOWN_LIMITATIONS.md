@@ -1,0 +1,16 @@
+# Known limitations — DJI Mic Hub 1.0.0
+
+1. **Hardware verification scope.** Physical testing was performed on Windows 11 x64 with a DJI Mic Mini 2S receiver connected over USB. The release workflow and GUI preflight validate packaging and software contracts; they do not replace testing on physical hardware.
+2. **Four physical transmitters.** TX1–TX4 addressing and four-slot decoding are implemented and covered by software tests. Simultaneous operation with four physical TX units has not been fully hardware-verified.
+3. **Device identity.** A USB VID/PID match alone does not uniquely identify the receiver model. The reported device identity must match `DJI Mic Mini 2S` before control commands are sent. Devices that do not report the expected identity remain unverified.
+4. **Receiver firmware.** Available settings and their read-back depend on the receiver firmware and the status fields it reports. Not every field and option has been exhaustively tested on every firmware revision.
+5. **Recording time and capacity.** Values are interpreted from the observed protocol fields. Their units and behavior should be checked against the actual device state before relying on them for critical recording planning.
+6. **Formatting.** Formatting transmitter memory is destructive. Do not test it on storage containing recordings you need. JSON profile import never triggers formatting.
+7. **Windows driver binding.** The application uses PyUSB/libusb and expects the receiver vendor interface to be available through the Windows USB backend. Do not replace a driver if the application already connects successfully. If driver setup is necessary, bind WinUSB only to the correct vendor interface described in the driver guide.
+8. **Operating systems.** Only Windows 11 x64 has physical receiver testing for this release. Windows 10 x64 may work but is unverified. Windows on ARM, Linux and macOS are not tested.
+9. **Read-back.** A successful USB write does not prove that the receiver applied a setting. The interface distinguishes sent values from confirmed device read-back where a corresponding status field exists.
+10. **TX presence timeout.** A transmitter becomes Offline after five seconds without confirmed telemetry. This helps clear stale status but introduces a short delay before a temporarily silent slot is shown as disconnected.
+11. **Command retry.** Pending non-destructive settings may be replayed after USB recovery only after receiver identity is confirmed. Destructive formatting commands are never replayed automatically.
+12. **Transmitter storage.** The file browser lists WAV files only on a volume mounted by Windows over USB (for example, via the TX magnetic cable or a supported charging case). Wireless file access through RX, Bluetooth or the TX–RX radio link is not implemented.
+13. **WAV rename and delete.** These actions modify real files on the mounted TX volume. Delete is permanent from within the application. A custom filename may not be recognized by DJI Mimo or transmitter firmware that expects the original naming pattern. Back up important files and stop recording before file mutations.
+14. **Playback.** In-window WAV playback requires Qt Multimedia in the runtime. If that optional runtime component is unavailable, the user can still copy or open files using Windows.

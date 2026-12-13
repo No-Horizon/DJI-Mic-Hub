@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1A2B40"/>
+      <stop offset="1" stop-color="#0B1421"/>
+    </linearGradient>
+    <linearGradient id="mic" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#B9F4FF"/>
+      <stop offset="0.48" stop-color="#5DD6F0"/>
+      <stop offset="1" stop-color="#2796C8"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#55CBE7"/>
+      <stop offset="1" stop-color="#A2ECF8"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+  <rect x="20" y="20" width="472" height="472" rx="116" fill="url(#bg)"/>
+  <rect x="21.5" y="21.5" width="469" height="469" rx="114.5" fill="none" stroke="#5A7691" stroke-opacity=".28" stroke-width="3"/>
+  <circle cx="256" cy="225" r="142" fill="#36B9DE" opacity=".10" filter="url(#soft)"/>
+
+  <!-- Radio arcs: the receiver communicates with multiple transmitters. -->
+  <path d="M151 146 C119 178 101 219 101 260" fill="none" stroke="url(#accent)" stroke-width="12" stroke-linecap="round" opacity=".86"/>
+  <path d="M361 146 C393 178 411 219 411 260" fill="none" stroke="url(#accent)" stroke-width="12" stroke-linecap="round" opacity=".86"/>
+  <path d="M178 174 C157 196 145 225 145 255" fill="none" stroke="#70DDF1" stroke-width="8" stroke-linecap="round" opacity=".52"/>
+  <path d="M334 174 C355 196 367 225 367 255" fill="none" stroke="#70DDF1" stroke-width="8" stroke-linecap="round" opacity=".52"/>
+
+  <!-- Distinctive microphone capsule and grille. -->
+  <rect x="207" y="102" width="98" height="205" rx="49" fill="url(#mic)"/>
+  <path d="M239 143 V190 M256 132 V197 M273 143 V190" fill="none" stroke="#164A69" stroke-width="8" stroke-linecap="round" opacity=".68"/>
+  <path d="M171 238 V252 C171 299 209 337 256 337 C303 337 341 299 341 252 V238" fill="none" stroke="#E3F8FC" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M256 337 V378" fill="none" stroke="#E3F8FC" stroke-width="13" stroke-linecap="round"/>
+
+  <!-- Hub motif: one receiver coordinating several transmitters. -->
+  <path d="M189 406 H323" fill="none" stroke="#5BCFEA" stroke-width="8" stroke-linecap="round" opacity=".82"/>
+  <path d="M256 378 V406" fill="none" stroke="#5BCFEA" stroke-width="8" stroke-linecap="round" opacity=".82"/>
+  <circle cx="177" cy="406" r="13" fill="#B8F3FB"/>
+  <circle cx="256" cy="406" r="16" fill="#5DD6F0" stroke="#D7FAFF" stroke-width="5"/>
+  <circle cx="335" cy="406" r="13" fill="#B8F3FB"/>
+</svg>

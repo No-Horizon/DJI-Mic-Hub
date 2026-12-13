@@ -1,0 +1,96 @@
+﻿DJI MIC HUB
+LIMITED PROPRIETARY SOURCE-AVAILABLE LICENSE
+
+License version: 1.0.0
+Effective date: December 12, 2026
+Publisher: No horizon
+
+Copyright holder © 2026 Vladimir Sergeyevich Litovchenko. All rights reserved.
+
+1. DEFINITIONS
+
+"Program" means the original components of DJI Mic Hub created by the Rights Holder, including its original source code, application interface, original visual assets, documentation, and other original materials identified by the copyright notice above. The Program does not include Third-Party Components.
+
+"Rights Holder" means the owner of the rights to the original components of the Program identified in the copyright notice above: Vladimir Sergeyevich Litovchenko.
+
+"Publisher" means No horizon, the name under which the Program is published and distributed. The Publisher is not, by that fact alone, the copyright holder.
+
+"Third-Party Components" means libraries, tools, code, documentation, protocol research, and other materials owned or licensed by persons other than the Rights Holder. Third-Party Components remain subject to their own license terms and notices.
+
+"Non-Commercial Use" means use for personal, educational, or non-commercial research purposes, provided that the use is not carried out as part of, in support of, or for the benefit of a business or other revenue-generating activity.
+
+2. GRANT OF NON-COMMERCIAL RIGHTS
+
+Subject to full compliance with this License, the Rights Holder grants you a limited, non-exclusive, worldwide, royalty-free, non-transferable permission to:
+
+(a) install, run, and use the Program for Non-Commercial Use;
+(b) access, inspect, study, and modify the Program's source code;
+(c) create modified versions and other derivative versions of the Program; and
+(d) reproduce and distribute the unmodified Program or modified versions free of charge, in source-code or compiled form, provided that every distribution complies with this License.
+
+No rights are granted except those expressly stated in this License.
+
+3. CONDITIONS FOR REDISTRIBUTION
+
+When you redistribute the Program or a modified version, you must:
+
+(a) include the complete and unmodified text of this License with every copy or distribution;
+(b) retain the copyright notice, the Rights Holder identification, the Publisher identification, and all applicable third-party copyright and license notices;
+(c) clearly identify modified versions as modified, describe the changes made, and not misrepresent them as the original, official, or Rights-Holder-endorsed version;
+(d) distribute the Program and modified versions free of charge, without charging an access, download, installation, subscription, support, or distribution fee; and
+(e) ensure that recipients are informed that the Program is independently developed and is not affiliated with, endorsed by, or supported by DJI.
+
+You may not remove or obscure copyright, attribution, license, or third-party notices. You may not apply terms to the Rights Holder's original components that conflict with this License or purport to grant commercial rights that you do not have.
+
+4. COMMERCIAL AND BUSINESS USE REQUIRES WRITTEN PERMISSION
+
+This License does not grant permission for Commercial Use. Any Commercial Use requires the Rights Holder's prior express written permission.
+
+"Commercial Use" includes, without limitation:
+
+(a) use by or for a business, for-profit organization, employer, client, or commercial project, including internal business or professional operations;
+(b) use in connection with paid work, paid services, consulting, production, or other activity performed for compensation;
+(c) selling the Program, charging for access to it, distributing it for a fee, or bundling it with a paid product or service;
+(d) monetizing the Program or its use through advertising, sponsorships, subscriptions, paid access, affiliate arrangements, or other direct or indirect revenue; or
+(e) any other use primarily intended for or resulting in commercial advantage or monetary compensation.
+
+Free redistribution permitted by Section 2 does not authorize Commercial Use by the distributor or recipient. A separate written permission must specifically cover the proposed Commercial Use. Requests must be sent to the contact address in Section 8. Silence, prior communication, or the mere availability of the source code does not constitute permission.
+
+5. OWNERSHIP AND THIRD-PARTY COMPONENTS
+
+The Rights Holder retains all rights, title, and interest in the original components of the Program, except for the limited permissions expressly granted by this License. No ownership is transferred.
+
+Third-Party Components are not relicensed by this document. Their original license terms, notices, and user rights remain in force and are not restricted by this License. If a third-party license grants rights that differ from this License, that third-party license governs the relevant Third-Party Component only.
+
+The names DJI and DJI Mic, and related product names and marks, belong to their respective owners. They are used only to identify compatible hardware. This License grants no rights to any third-party trademark or logo.
+
+6. TERMINATION
+
+The permissions granted by this License terminate automatically if you materially violate its terms. Upon termination, you must stop the activity that violates this License and cease using and distributing the Rights Holder's original components unless and until the Rights Holder provides written reinstatement or permission. Rights and obligations relating to Third-Party Components are governed by their respective licenses.
+
+7. DISCLAIMER OF WARRANTY AND LIMITATION OF LIABILITY
+
+THE PROGRAM AND THE RIGHTS HOLDER'S ORIGINAL COMPONENTS ARE PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, NON-INFRINGEMENT, ACCURACY, OR UNINTERRUPTED OPERATION, TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW.
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE RIGHTS HOLDER AND PUBLISHER SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, PUNITIVE, OR CONSEQUENTIAL DAMAGES, OR FOR LOSS OF DATA, RECORDINGS, PROFITS, BUSINESS, OR GOODWILL, ARISING OUT OF OR IN CONNECTION WITH THE PROGRAM OR THIS LICENSE, even if advised of the possibility of such damages. Nothing in this License excludes liability that cannot lawfully be excluded or limited.
+
+8. CONTACTS AND OFFICIAL LINKS
+
+For questions about this License, reports of violations, and requests for written Commercial Use permission:
+
+Email: gorizontam.net@gmail.com
+
+Author's official YouTube channel:
+https://www.youtube.com/@No_horizon
+
+Author's official GitHub profile:
+https://github.com/No-Horizon
+
+Project repository:
+https://github.com/No-Horizon/DJI-Mic-Hub
+
+9. NO OPEN-SOURCE APPROVAL
+
+This is a limited proprietary source-available license. It allows certain non-commercial use, source-code modification, and free redistribution under the conditions above, but restricts Commercial Use. It is therefore not an Open Source license approved by the Open Source Initiative (OSI), and the Program must not be described as OSI-approved Open Source software.
+
+END OF LICENSE

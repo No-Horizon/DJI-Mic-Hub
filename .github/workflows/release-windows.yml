@@ -1,0 +1,146 @@
+name: Build and publish Windows release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Fixed product release tag'
+        required: true
+        default: 'v1.0.0'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-publish:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+
+      - name: Install build dependencies
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python.exe -m pip install --upgrade pip
+          .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+          .\.venv\Scripts\python.exe -m pip check
+
+      - name: Verify release identity and license bundle
+        shell: pwsh
+        run: |
+          .\.venv\Scripts\python.exe scripts\verify_release_build.py
+          if ($LASTEXITCODE -ne 0) { throw 'Release integrity check failed.' }
+          .\.venv\Scripts\python.exe scripts\verify_licenses.py
+          if ($LASTEXITCODE -ne 0) { throw 'License consistency check failed.' }
+
+      - name: Install Inno Setup 7.1.1
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'innosetup-7.1.1-x64.exe'
+          $installDir = Join-Path $env:RUNNER_TEMP 'Inno Setup 7'
+          $url = 'https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe'
+          Invoke-WebRequest -Uri $url -OutFile $installer
+          $signature = Get-AuthenticodeSignature -FilePath $installer
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'Pyrsys B\.V\.') {
+            throw "Inno Setup signature verification failed: $($signature.Status); signer: $($signature.SignerCertificate.Subject)"
+          }
+          $process = Start-Process -FilePath $installer -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',"/DIR=`"$installDir`"") -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Inno Setup installer returned exit code $($process.ExitCode)" }
+          $iscc = Join-Path $installDir 'ISCC.exe'
+          if (!(Test-Path $iscc)) { throw "ISCC.exe not found at $iscc" }
+          "INNO_SETUP_COMPILER=$iscc" >> $env:GITHUB_ENV
+
+      - name: Run tests
+        shell: pwsh
+        run: .\.venv\Scripts\python.exe -m pytest -q
+
+      - name: Run GUI preflight
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: .\.venv\Scripts\python.exe scripts\preflight.py
+
+      - name: Build portable Windows package
+        shell: pwsh
+        run: .\build-release.ps1 -SkipTests
+
+      - name: Prepare release assets
+        id: assets
+        shell: pwsh
+        run: |
+          $tag = '${{ inputs.tag }}'
+          if ($tag -ne 'v1.0.0') { throw "This project release is fixed to v1.0.0. Refusing tag: $tag" }
+          $releaseDir = Join-Path $PWD 'Release\windows'
+          $portable = Join-Path $releaseDir 'DJI-Mic-Hub-v1.0.0-portable.zip'
+          if (!(Test-Path $portable)) { throw "Portable archive not found: $portable" }
+          $setup = Join-Path $releaseDir 'DJI-Mic-Hub-v1.0.0-Setup.exe'
+          if (!(Test-Path $setup)) { throw "Installer not found: $setup" }
+          $source = Join-Path $releaseDir 'DJI-Mic-Hub-v1.0.0-source.zip'
+          git archive --format=zip --output="$source" HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'git archive failed.' }
+          $checksums = Join-Path $releaseDir 'SHA256SUMS.txt'
+          Get-FileHash -Algorithm SHA256 $setup, $portable, $source |
+            ForEach-Object { '{0}  {1}' -f $_.Hash.ToLowerInvariant(), (Split-Path $_.Path -Leaf) } |
+            Set-Content -Encoding ascii $checksums
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "setup=$setup" >> $env:GITHUB_OUTPUT
+          "portable=$portable" >> $env:GITHUB_OUTPUT
+          "source=$source" >> $env:GITHUB_OUTPUT
+          "checksums=$checksums" >> $env:GITHUB_OUTPUT
+
+      - name: Create tag if necessary
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = '${{ inputs.tag }}'
+          if ($tag -ne 'v1.0.0') { throw "Only v1.0.0 is a valid product tag. Refusing: $tag" }
+          git fetch --tags origin
+          $existing = git tag --list $tag
+          if (-not $existing) {
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git tag -a $tag -m 'DJI Mic Hub 1.0.0'
+            git push origin $tag
+          } else {
+            $tagSha = (git rev-parse "$tag^{commit}").Trim()
+            $headSha = (git rev-parse HEAD).Trim()
+            if ($tagSha -ne $headSha) { throw "Tag $tag already points to $tagSha, not current HEAD $headSha." }
+          }
+
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = '${{ inputs.tag }}'
+          $setup = '${{ steps.assets.outputs.setup }}'
+          $portable = '${{ steps.assets.outputs.portable }}'
+          $source = '${{ steps.assets.outputs.source }}'
+          $checksums = '${{ steps.assets.outputs.checksums }}'
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $setup $portable $source $checksums --clobber
+            gh release edit $tag --title 'DJI Mic Hub 1.0.0' --notes-file docs\RELEASE_DESCRIPTION_1.0.0.md --latest
+          } else {
+            gh release create $tag $setup $portable $source $checksums `
+              --title 'DJI Mic Hub 1.0.0' `
+              --notes-file docs\RELEASE_DESCRIPTION_1.0.0.md `
+              --verify-tag `
+              --latest
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'GitHub Release publication failed.' }

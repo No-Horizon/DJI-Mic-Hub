@@ -1,0 +1,9 @@
+DJI Mic Hub 1.0.0
+Release status: Production/Stable
+Technical revision: R11.14 — TX battery header placement probe
+
+This isolated probe adjusts only the placement of the existing transmitter battery readout. The battery gauge and its approximate percentage are moved into the upper-right corner of each TX card header. The same read-back values, ordinal Mini 2S battery code, charge indication, and explanatory tooltip remain unchanged.
+
+The TX battery widget is no longer rendered as a separate row below the transmitter identity. TX1–TX4 use the same card component, so the placement is consistent across all four transmitter cards and the dedicated transmitters page. RX battery placement and rendering are not modified.
+
+The application product version remains 1.0.0. This technical revision is a local layout probe and is not a new product release.
