@@ -64,7 +64,7 @@ Open [GitHub Releases](https://github.com/No-Horizon/DJI-Mic-Hub/releases/tag/v1
 - **`DJI-Mic-Hub-v1.0.0-Setup.exe`** — Windows installer with English/Russian license pages, Start Menu shortcut, optional desktop shortcut, and uninstaller.
 - **`DJI-Mic-Hub-v1.0.0-portable.zip`** — complete portable `onedir` application folder. Extract the whole ZIP and run `DJI Mic Hub.exe` from that folder; do not move the EXE by itself.
 - **`DJI-Mic-Hub-v1.0.0-source.zip`** — Windows source code and build scripts.
-- **`DJI-Mic-Hub-v1.0.0-Linux-x86_64.tar.gz`** — experimental Linux x86_64 preview package; native Linux and physical-hardware operation are not verified.
+- **`DJI-Mic-Hub-1.0.0-Linux-x86_64.tar.gz`** — experimental Linux x86_64 preview package; native Linux and physical-hardware operation are not verified.
 - **`SHA256SUMS.txt`** — SHA-256 checksums for the release downloads.
 
 The portable build does not require a separate Python installation. The setup installer is the recommended option for most Windows users.
