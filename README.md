@@ -4,8 +4,8 @@
 **Author / Rights holder:** Vladimir Sergeyevich Litovchenko<br>
 **Publisher:** No horizon<br>
 **Hardware target:** DJI Mic Mini 2S receiver connected over USB<br>
-**Platform:** Windows 11 x64 (physical-device testing)<br>
-**Runtime / build:** Python 3.13 · PySide6 / Qt 6 · PyUSB · libusb
+**Platform:** Windows 11 x64 (hardware-tested); Linux x86_64 (experimental preview; native Linux testing not completed)<br>
+**Runtime / build:** Windows: Python 3.13 · Linux: Python 3.12 · PySide6 / Qt 6 · PyUSB · libusb
 
 **Language:** [Русский](README_RU.md)
 
@@ -15,9 +15,11 @@
 
 ## Overview
 
-DJI Mic Hub is a Windows desktop application for monitoring and configuring a **DJI Mic Mini 2S receiver connected to the PC by USB**. The application communicates through the receiver's USB vendor-control interface. It does not use Bluetooth for normal device control.
+DJI Mic Hub is a desktop application for monitoring and configuring a **DJI Mic Mini 2S receiver connected to the computer by USB**. The application communicates through the receiver's USB vendor-control interface. It does not use Bluetooth for normal device control. Windows 11 x64 is the hardware-tested platform; the Linux x86_64 build is an experimental preview.
 
-The supported target is **DJI Mic Mini 2S only**. Compatibility with DJI Mic, DJI Mic 2, DJI Mic Mini, DJI Mic 3, or other hardware revisions is not claimed. A matching USB vendor/product ID alone is not treated as sufficient identification: the application checks the reported device identity before sending control commands.
+The supported hardware target is **DJI Mic Mini 2S only**. Compatibility with DJI Mic, DJI Mic 2, DJI Mic Mini, DJI Mic 3, or other hardware revisions is not claimed. A matching USB vendor/product ID alone is not treated as sufficient identification: the application checks the reported device identity before sending control commands.
+
+> **Linux preview — experimental:** The Linux x86_64 package is provided as an experimental preview under the same application version, 1.0.0. Automated checks (134 tests and GUI preflight) passed in Ubuntu 24.04 under WSL2. It has **not** been run on a native Linux installation, and physical USB communication with a DJI Mic Mini 2S receiver/transmitters has **not** been verified. Linux operation and hardware compatibility are not guaranteed. Windows 11 x64 remains the only platform with physical-device verification.
 
 ## Features
 
@@ -37,13 +39,13 @@ The supported target is **DJI Mic Mini 2S only**. Compatibility with DJI Mic, DJ
 - Start and stop internal recording on the selected transmitter. Stop uses the addressed TX recording control and is confirmed through device read-back where available.
 - Configure recording options exposed by the Mini 2S protocol, including Float32, Edited File, startup/automatic recording, low-power automatic recording, loop recording, and REC Stop Lock.
 - View recording/capacity information reported by the receiver.
-- Browse WAV files when Windows has mounted transmitter storage over USB (for example, through the transmitter's magnetic cable or a supported charging case).
+- Browse WAV files when Windows or Linux has mounted transmitter storage over USB (for example, through the transmitter's magnetic cable or a supported charging case).
 - Sort and inspect recordings, open their containing folder, and play a selected WAV inside the storage window when Qt Multimedia is available.
 - Copy selected recordings to a folder on the PC, grouped into date folders.
 - Rename one selected WAV file while preserving the `.wav` extension, or permanently delete selected WAV files after an explicit confirmation. Rename and delete act on actual files, not temporary copies.
 - Format the selected transmitter's memory through a separate destructive action with confirmation. Formatting is not part of the file-browser delete operation.
 
-**Storage limitation:** the file browser operates only on a volume that Windows has mounted. Wireless file browsing or WAV transfer from a Mini 2S transmitter through the receiver (RX), Bluetooth, or the proprietary TX–RX radio link is not implemented or claimed.
+**Storage limitation:** the file browser operates only on a volume that the operating system has mounted. Wireless file browsing or WAV transfer from a Mini 2S transmitter through the receiver (RX), Bluetooth, or the proprietary TX–RX radio link is not implemented or claimed.
 
 ### Interface and diagnostics
 
@@ -61,7 +63,8 @@ Open [GitHub Releases](https://github.com/No-Horizon/DJI-Mic-Hub/releases/tag/v1
 
 - **`DJI-Mic-Hub-v1.0.0-Setup.exe`** — Windows installer with English/Russian license pages, Start Menu shortcut, optional desktop shortcut, and uninstaller.
 - **`DJI-Mic-Hub-v1.0.0-portable.zip`** — complete portable `onedir` application folder. Extract the whole ZIP and run `DJI Mic Hub.exe` from that folder; do not move the EXE by itself.
-- **`DJI-Mic-Hub-v1.0.0-source.zip`** — source code and build scripts.
+- **`DJI-Mic-Hub-v1.0.0-source.zip`** — Windows source code and build scripts.
+- **`DJI-Mic-Hub-v1.0.0-Linux-x86_64.tar.gz`** — experimental Linux x86_64 preview package; native Linux and physical-hardware operation are not verified.
 - **`SHA256SUMS.txt`** — SHA-256 checksums for the release downloads.
 
 The portable build does not require a separate Python installation. The setup installer is the recommended option for most Windows users.
@@ -78,22 +81,34 @@ WinUSB is a Microsoft-provided Windows driver. See [Microsoft's WinUSB overview]
 
 ## System requirements and verification scope
 
-### Tested
+### Hardware-tested
 
 - Windows 11 x64.
 - Python 3.13 x64 for source execution and building.
 - A physical DJI Mic Mini 2S receiver connected by USB.
 - The receiver's USB vendor interface 4 / alternate setting 1 using WinUSB.
 
+### Linux preview checks only
+
+- Ubuntu 24.04 x86_64 under WSL2.
+- Python 3.12, PySide6, Qt Multimedia and the libusb-1.0 backend import successfully.
+- 134 automated tests and the offscreen GUI preflight passed.
+- No native Linux run or physical DJI Mic USB test has been completed.
+
 ### Not fully verified or not claimed
 
 - Windows 10 x64 may work but has not been verified for this release.
-- Windows on ARM, Linux, and macOS are not tested.
+- Linux x86_64 is experimental: only automated tests and GUI preflight in Ubuntu 24.04 under WSL2 have passed. Native Linux installation, physical RX/TX USB communication, and real-device operation have not been tested; functionality is not guaranteed.
+- Windows on ARM and macOS are not tested.
 - TX3/TX4 address slots are implemented and covered by protocol tests; simultaneous operation with four physical transmitters has not been fully hardware-verified.
 - Every recording option, storage field, and setting on every receiver firmware revision has not been exhaustively hardware-tested.
 - Other DJI Mic product families are outside the supported target.
 
 See [system requirements](docs/SYSTEM_REQUIREMENTS_EN.md) and [known limitations](docs/KNOWN_LIMITATIONS.md) for details.
+
+## Linux USB access (experimental preview)
+
+The Linux build uses the system `libusb-1.0` library and Linux USB-device permissions (udev). **Zadig and the Windows WinUSB driver are Windows-only and must not be installed for Linux.** The Linux package is experimental: no native Linux hardware test has been completed, so successful USB access and device operation are not guaranteed. Follow the Linux-specific instructions included with the package.
 
 ## Run from source (Windows)
 
